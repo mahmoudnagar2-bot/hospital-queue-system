@@ -1,0 +1,9 @@
+H	Hospital	مستشفى
+N	4	100004
+D	1	Dr. Mohamed Hassan	د. محمد حسن	internal	101	11	102	9
+D	2	Dr. Nour El-Sayed	د. نور السيد	pediatrics	102	3	100001	1
+D	3	Dr. Karim Adel	د. كريم عادل	cardiology	201	4	100002	1
+P	101	Ahmed Ali	30	01012345678	Flu	2	1	8	0
+P	102	Sara Hassan	25	01122334455	Fever	2	1	9	0
+P	103	Omar Khaled	60	01233445566	Diabetes	0	0	0	0
+P	100003	تت	20	01024657452	ة	0	1	0	1

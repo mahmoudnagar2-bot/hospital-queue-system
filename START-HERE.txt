@@ -1,0 +1,42 @@
+﻿Hospital Queue System  |  نظام طوابير المستشفى
+==================================================
+
+العربي
+------
+1) دوس دبل كليك على  Run.bat   (أول مرة بيبني البرنامج حوالي نصف دقيقة).
+   - هتفتح نافذة سودا (دي السيرفر - سيبها مفتوحة) والمتصفح هيفتح لوحة المستشفى.
+2) من لوحة المستشفى:  أضف الأطباء  ->  الطوابير بتشتغل لكل دكتور لوحده.
+   زر "تحميل بيانات تجريبية" بيضيف أطباء ومرضى للتجربة.
+3) صفحة المرضى:  زر "صفحة المرضى" (أو العنوان  http://localhost:8080/book ).
+   المريض يختار الدكتور، يكتب بياناته، ياخد تذكرة ويتابع دوره لحظة بلحظة.
+4) عشان الحجز يتم من تليفونات حقيقية: شغّل  Run-Phone.bat  بدل Run.bat.
+   - لازم الكمبيوتر والتليفون على نفس الواي فاي (أو هوت سبوت التليفون).
+   - هيظهر QR Code في لوحة المستشفى: صوّره بالتليفون.
+   - لو ظهرت رسالة Windows Firewall اختار Private networks ثم Allow access.
+   - صفحات الموظفين بتشتغل من الكمبيوتر ده بس (التليفونات تشوف صفحة الحجز فقط).
+5) البيانات بتتحفظ تلقائيًا في ملف  hospital_data.txt  جنب البرنامج، فمش بتضيع لما تقفل.
+   لمسح كل شيء: اقفل البرنامج وامسح الملف ده.
+6) للإيقاف: زر "خروج" في الصفحة، أو اقفل النافذة السودا.
+
+لو ظهر خطأ في البناء: اتأكد إن Visual Studio 2022 مثبت عليه "Desktop development with C++"
+ومعاه Windows 11 SDK، أو افتح HospitalServer.sln واضغط Ctrl+F5.
+
+English
+-------
+1) Double-click Run.bat (first run builds the program, ~30 s). A black window (the server) stays open
+   and your browser shows the staff dashboard.
+2) Add doctors. Every doctor has his own FIFO queue. "Load sample data" adds demo doctors/patients.
+3) Patient page: the "Patient page" button or http://localhost:8080/book . Patients pick a doctor,
+   fill in their details, get a ticket and follow their place live.
+4) For real phones use Run-Phone.bat (same Wi-Fi). A QR code appears on the dashboard.
+   Staff pages only answer on this computer; phones only see the booking page.
+5) Data is saved automatically to hospital_data.txt next to the program.
+6) Stop with the Exit button or by closing the black window.
+
+Data structures
+---------------
+Patients  : hand-written singly linked list (src/LinkedList.*)
+Doctors   : hand-written singly linked list (src/Doctor.*), each doctor owns...
+Queues    : one hand-written FIFO queue per doctor (src/Queue.*) holding patient IDs
+Glue/rules: src/Clinic.*      HTTP + JSON API: src/server.cpp      Pages: public/*.html
+Tests     : tests/ClinicTests.cpp (32 tests, own main - not part of the VS project)

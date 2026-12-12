@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f2a">
+<title>Book your turn · احجز دورك</title>
+<style>
+:root{
+  --ink:#0b1f2a; --ink2:#16384a; --teal:#0f6b68; --teal2:#17958b; --gold:#b8892b; --gold2:#e8c874;
+  --cream:#f8f5ee; --card:#fff; --line:#eae3d3; --muted:#667580; --ok:#1e8a5a; --bad:#b83a3a;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.55;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+
+/* hero */
+.hero{position:relative;color:#fff;background:radial-gradient(900px 380px at 80% 0%,rgba(23,149,139,.55),transparent 65%),linear-gradient(160deg,#08161e 0%,var(--ink) 40%,var(--ink2) 100%);padding:max(18px,env(safe-area-inset-top)) 20px 92px;overflow:hidden;text-align:center}
+.hero::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;border:1px solid rgba(232,200,116,.22);top:-260px;inset-inline-start:-160px;box-shadow:0 0 0 60px rgba(232,200,116,.04),0 0 0 120px rgba(232,200,116,.03)}
+.hero::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-1px;height:54px;background:var(--cream);border-radius:50% 50% 0 0/100% 100% 0 0}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto 18px}
+.chip{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;padding:7px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;color:var(--gold2)}
+.mark i{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,var(--gold2),var(--gold));display:grid;place-items:center}
+.hero .in{position:relative;max-width:640px;margin:0 auto}
+.kicker{color:var(--gold2);font-weight:700;letter-spacing:.5px;font-size:.95rem}
+.hero h1{margin:6px 0 10px;font-family:var(--serif);font-size:clamp(1.9rem,6.5vw,3rem);line-height:1.15}
+html[lang=ar] .hero h1{font-family:var(--sans);font-weight:800}
+.hero p{margin:0 auto;color:#cfe3e2;font-size:1.05rem;max-width:520px}
+.pulse{display:block;margin:22px auto 0;width:min(340px,80%);height:44px}
+.pulse path{fill:none;stroke:var(--gold2);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:beat 3.2s ease-in-out infinite}
+@keyframes beat{0%{stroke-dashoffset:420}55%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.pulse path{animation:none;stroke-dashoffset:0}}
+
+main{max-width:720px;margin:-64px auto 0;padding:0 16px max(40px,env(safe-area-inset-bottom));position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 22px 50px -26px rgba(11,31,42,.45);padding:20px;margin-bottom:16px}
+.sh{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--gold2);display:grid;place-items:center;font-family:var(--serif);font-weight:700;flex:none}
+.sh h2{margin:0;font-size:1.2rem}
+.steps-note{color:var(--muted);margin:-6px 0 14px;font-size:.95rem}
+
+/* doctors */
+.docs{display:grid;gap:12px}
+.doc{display:flex;gap:14px;align-items:center;width:100%;text-align:start;background:#fffdf8;border:2px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;transition:.15s}
+.doc:hover{border-color:var(--gold2);transform:translateY(-1px)}
+.doc[aria-pressed=true]{border-color:var(--teal);background:linear-gradient(135deg,#effaf8,#fff);box-shadow:0 0 0 4px rgba(23,149,139,.14)}
+.av{width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,var(--ink),var(--teal));display:grid;place-items:center;font-size:1.7rem;flex:none;border:2px solid var(--gold2)}
+.doc b{display:block;font-size:1.08rem}
+.doc small{color:var(--muted)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#f1ecdd;color:#5b5238}
+.pill.go{background:#e1f5ee;color:var(--ok)}
+.tick{margin-inline-start:auto;text-align:center;flex:none}
+.tick b{font-family:var(--serif);font-size:1.5rem;color:var(--teal);line-height:1}
+.tick small{display:block;font-size:.72rem}
+
+/* form */
+form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:700;font-size:.95rem}
+input{width:100%;padding:13px 14px;border:1.5px solid #d9d2bf;border-radius:14px;background:#fff;font-size:1rem}
+input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 4px rgba(15,107,104,.15)}
+input.bad{border-color:var(--bad)}
+.ltrin{direction:ltr;text-align:start}
+.row{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.err{color:var(--bad);font-size:.84rem;font-weight:600}
+.hint{color:var(--muted);font-weight:400;font-size:.85rem}
+.big{border:0;border-radius:16px;padding:15px 20px;font-weight:800;font-size:1.08rem;cursor:pointer;color:#2b1d00;background:linear-gradient(145deg,var(--gold2),var(--gold));box-shadow:0 12px 24px -12px rgba(184,137,43,.9);transition:.15s}
+.big:hover{transform:translateY(-1px)}
+.big:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.link{background:none;border:0;color:var(--teal);font-weight:700;cursor:pointer;padding:8px;text-decoration:underline}
+.link.bad{color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:24px 10px;border:1.5px dashed var(--line);border-radius:16px}
+.notice{background:#fff6e0;border:1px solid #ecd9a3;color:#6d5410;border-radius:14px;padding:10px 14px;font-weight:600;margin-bottom:12px}
+
+/* ticket */
+.ticket{position:relative;text-align:center;background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;border-radius:26px;padding:26px 20px 22px;overflow:hidden}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58%;width:30px;height:30px;border-radius:50%;background:var(--cream)}
+.ticket::before{inset-inline-start:-15px}.ticket::after{inset-inline-end:-15px}
+.ticket .lab{color:var(--gold2);font-weight:700;letter-spacing:.6px;font-size:.9rem}
+.ticket .no{font-family:var(--serif);font-size:5.2rem;line-height:1;margin:2px 0 6px;background:linear-gradient(var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ticket .who{font-size:1.1rem;font-weight:700}
+.ticket .dr{color:#cfe3e2}
+.dash{border:0;border-top:2px dashed rgba(255,255,255,.28);margin:18px 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts div{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 6px}
+.facts b{display:block;font-family:var(--serif);font-size:1.5rem;color:var(--gold2)}
+.facts span{font-size:.78rem;color:#cfe3e2}
+.turn{background:linear-gradient(135deg,#1e8a5a,#27b377);border-radius:18px;padding:16px;font-weight:800;font-size:1.2rem;margin:4px 0;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(39,179,119,.25)}}
+.live{display:inline-flex;align-items:center;gap:6px;color:#cfe3e2;font-size:.82rem;margin-top:12px}
+.live i{width:8px;height:8px;border-radius:50%;background:#58d39b;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.safe{color:var(--muted);font-size:.88rem;text-align:center;margin-top:10px}
+dialog{border:0;border-radius:22px;padding:22px;width:min(380px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(11,31,42,.6)}
+dialog h3{margin:0 0 6px}
+.dact{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.btn2{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn2.red{background:var(--bad);color:#fff;border-color:var(--bad)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:6px 16px 28px}
+#toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:420px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;border-inline-start:5px solid #e46a6a;display:none;z-index:9;text-align:center}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top">
+    <span class="mark"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2b1d00" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span id="hname">…</span></span>
+    <button class="chip" id="lang">English</button>
+  </div>
+  <div class="in">
+    <div class="kicker" data-i18n="kicker"></div>
+    <h1 data-i18n="welcome"></h1>
+    <p data-i18n="welcomeText"></p>
+    <svg class="pulse" viewBox="0 0 340 44" aria-hidden="true"><path d="M0 24h96l14-18 20 34 18-26 12 10h180"/></svg>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="ticketCard" hidden></section>
+
+  <div id="bookingArea">
+    <section class="card">
+      <div class="sh"><span class="num">1</span><h2 data-i18n="step1"></h2></div>
+      <p class="steps-note" data-i18n="step1Note"></p>
+      <div class="docs" id="docs"></div>
+    </section>
+
+    <section class="card" id="formCard" hidden>
+      <div class="sh"><span class="num">2</span><h2 data-i18n="step2"></h2></div>
+      <div id="chosen" class="notice"></div>
+      <form id="form" novalidate>
+        <label><span data-i18n="fName"></span><input name="name" autocomplete="name" enterkeyhint="next"><span class="err" data-err="name"></span></label>
+        <div class="row">
+          <label><span data-i18n="fAge"></span><input name="age" inputmode="numeric" class="ltrin" autocomplete="off" enterkeyhint="next"><span class="err" data-err="age"></span></label>
+          <label><span data-i18n="fPhone"></span><input name="phone" type="tel" inputmode="tel" class="ltrin" autocomplete="tel" placeholder="01012345678" enterkeyhint="next"><span class="err" data-err="phone"></span></label>
+        </div>
+        <label><span data-i18n="fReason"></span><input name="reason" autocomplete="off" enterkeyhint="done"><span class="err" data-err="diagnosis"></span><span class="hint" data-i18n="fReasonHint"></span></label>
+        <button class="big" id="go" data-i18n="book"></button>
+        <div class="safe" data-i18n="privacy"></div>
+      </form>
+    </section>
+  </div>
+</main>
+<footer id="foot"></footer>
+
+<dialog id="dCancel"><form method="dialog">
+  <h3 data-i18n="cancelTitle"></h3><div data-i18n="cancelText"></div>
+  <div class="dact"><button type="button" class="btn2" id="keep" data-i18n="keep"></button><button class="btn2 red" value="ok" data-i18n="cancelYes"></button></div>
+</form></dialog>
+<div id="toast" role="alert"></div>
+
+<script>
+"use strict";
+const T = {
+ ar:{
+  kicker:"أهلاً بيك", welcome:"نورتنا، وسلامتك تهمنا", welcomeText:"احجز دورك من تليفونك في أقل من دقيقة، وتابع مكانك في الطابور وانت مرتاح. من غير زحمة ومن غير وقوف.",
+  step1:"اختار الدكتور", step1Note:"اضغط على الدكتور اللي عايز تكشف عنده.", step2:"بياناتك",
+  noDocs:"مفيش أطباء متاحين دلوقتي. جرّب كمان شوية.", room:"غرفة", waiting:"منتظر", noWait:"مفيش انتظار", nowServing:"الدور الحالي", yourTicket:"التذكرة الجاية", minutesLabel:"دقيقة تقريبًا",
+  chosenIs:"الدكتور المختار:", fName:"الاسم بالكامل", fAge:"السن", fPhone:"رقم التليفون", fReason:"سبب الزيارة", fReasonHint:"جملة قصيرة تكفي، مثلاً: صداع أو متابعة.",
+  book:"احجز دوري", privacy:"بياناتك بتتشاف عند الاستقبال والدكتور بس.",
+  err_name:"اكتب اسمك (حتى 50 حرف تقريبًا).", err_age:"السن من 0 إلى 120.", err_phone:"رقم التليفون من 10 إلى 15 رقم.", err_diagnosis:"اكتب سبب الزيارة.", err_doctorId:"اختار الدكتور الأول.",
+  ticketTitle:"تذكرتك", ticket:"رقم التذكرة", ahead:"قدامك", position:"ترتيبك", wait:"الانتظار", nowServingL:"الدور الحالي",
+  min:"د", nobody:"–", live:"بتتحدث تلقائيًا",
+  turnNow:"جه دورك! اتفضل على الدكتور", goTo:"غرفة", doneTitle:"تم النداء عليك", doneText:"لو لسه محتاج كشف تاني تقدر تحجز من جديد.",
+  cancelledTitle:"تم إلغاء الحجز", cancelBtn:"إلغاء الحجز", bookAgain:"احجز دور جديد",
+  cancelTitle:"إلغاء الحجز؟", cancelText:"هتخرج من الطابور وتفقد مكانك.", keep:"لا، خليه", cancelYes:"نعم، إلغاء",
+  already:"إنت حاجز بالفعل بالرقم ده. دي تذكرتك:", net:"مفيش اتصال بالمستشفى. اتأكد إنك على نفس الواي فاي.", noDoc:"الدكتور ده مش متاح.", lostTicket:"التذكرة دي مبقتش موجودة.",
+  footer:"© {h} · مع تمنياتنا بالشفاء العاجل",
+  spec_general:"طب عام", spec_internal:"باطنة", spec_pediatrics:"أطفال", spec_cardiology:"قلب", spec_dermatology:"جلدية", spec_orthopedics:"عظام", spec_ent:"أنف وأذن وحنجرة",
+  spec_ophthalmology:"عيون", spec_dentistry:"أسنان", spec_gynecology:"نساء وتوليد", spec_neurology:"مخ وأعصاب", spec_urology:"مسالك بولية", spec_psychiatry:"نفسية", spec_other:"أخرى"
+ },
+ en:{
+  kicker:"Welcome", welcome:"Welcome — your health comes first", welcomeText:"Book your turn from your phone in under a minute, then follow your place in line from wherever you are. No crowding, no standing around.",
+  step1:"Choose your doctor", step1Note:"Tap the doctor you would like to see.", step2:"Your details",
+  noDocs:"No doctors are available right now. Please try again shortly.", room:"Room", waiting:"waiting", noWait:"No waiting", nowServing:"Now serving", yourTicket:"Next ticket", minutesLabel:"min approx.",
+  chosenIs:"Selected doctor:", fName:"Full name", fAge:"Age", fPhone:"Phone number", fReason:"Reason for the visit", fReasonHint:"A few words are enough, e.g. headache or follow-up.",
+  book:"Book my turn", privacy:"Your details are only seen by reception and your doctor.",
+  err_name:"Enter your name (about 50 letters max).", err_age:"Age must be from 0 to 120.", err_phone:"Phone must have 10 to 15 digits.", err_diagnosis:"Tell us the reason for your visit.", err_doctorId:"Choose a doctor first.",
+  ticketTitle:"Your ticket", ticket:"Ticket number", ahead:"Ahead of you", position:"Your place", wait:"Wait", nowServingL:"Now serving",
+  min:"min", nobody:"–", live:"updates automatically",
+  turnNow:"It's your turn! Please see the doctor", goTo:"Room", doneTitle:"You have been called", doneText:"Need another visit? You can book again.",
+  cancelledTitle:"Booking cancelled", cancelBtn:"Cancel booking", bookAgain:"Book a new turn",
+  cancelTitle:"Cancel your booking?", cancelText:"You will leave the queue and lose your place.", keep:"No, keep it", cancelYes:"Yes, cancel",
+  already:"You already have a booking with this number. Here is your ticket:", net:"Cannot reach the hospital. Make sure you are on the hospital Wi-Fi.", noDoc:"This doctor is not available.", lostTicket:"This ticket no longer exists.",
+  footer:"© {h} · wishing you a speedy recovery",
+  spec_general:"General practice", spec_internal:"Internal medicine", spec_pediatrics:"Pediatrics", spec_cardiology:"Cardiology", spec_dermatology:"Dermatology", spec_orthopedics:"Orthopedics", spec_ent:"ENT",
+  spec_ophthalmology:"Ophthalmology", spec_dentistry:"Dentistry", spec_gynecology:"Obstetrics & gynecology", spec_neurology:"Neurology", spec_urology:"Urology", spec_psychiatry:"Psychiatry", spec_other:"Other"
+ }
+};
+const ICON = {general:"🩺",internal:"🫀",pediatrics:"🧸",cardiology:"❤️",dermatology:"✨",orthopedics:"🦴",ent:"👂",ophthalmology:"👁️",dentistry:"🦷",gynecology:"🌸",neurology:"🧠",urology:"💧",psychiatry:"🕊️",other:"⚕️"};
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let lang = "ar"; try { lang = localStorage.getItem("hq_lang") || "ar"; } catch (e) {}
+let info = null, chosen = 0, my = null, myData = null, pollTimer = null, busy = false;
+try { my = JSON.parse(localStorage.getItem("hq_ticket") || "null"); } catch (e) {}
+
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) { const v = attrs[k]; if (v === false || v == null) continue;
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "text") e.textContent = v; else e.setAttribute(k, v === true ? "" : v); }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function toast(msg) { const el = $("#toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4200); }
+const hosp = () => info ? ((lang === "ar" ? info.hospital.nameAr : info.hospital.name) || info.hospital.name) : "…";
+const docName = d => (lang === "ar" ? d.nameAr : d.name) || d.name || d.nameAr;
+
+function applyLang() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $$("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  $("#lang").textContent = lang === "ar" ? "English" : "العربية";
+  document.title = lang === "ar" ? "احجز دورك · " + hosp() : "Book your turn · " + hosp();
+  render();
+}
+$("#lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("hq_lang", lang); } catch (e) {} applyLang(); };
+
+async function getJson(url, opt) {
+  const r = await fetch(url, opt); return r.json();
+}
+async function loadDoctors() {
+  try { info = await getJson("/api/public/doctors"); render(); } catch (e) { $("#docs").replaceChildren(h("div", { class: "empty", text: t("net") })); }
+}
+
+function render() {
+  $("#hname").textContent = hosp();
+  $("#foot").textContent = t("footer").replace("{h}", hosp());
+  document.title = (lang === "ar" ? "احجز دورك · " : "Book your turn · ") + hosp();
+  const box = $("#docs");
+  if (!info) return;
+  if (!info.doctors.length) { box.replaceChildren(h("div", { class: "empty", text: t("noDocs") })); }
+  else box.replaceChildren(...info.doctors.map(d => h("button", { type: "button", class: "doc", "aria-pressed": String(chosen === d.id), onclick: () => choose(d.id) },
+    h("div", { class: "av", text: ICON[d.specialty] || "⚕️" }),
+    h("div", { style: "min-width:0" }, h("b", { text: docName(d) }), h("small", { text: t("spec_" + d.specialty) + (d.room ? " · " + t("room") + " " + d.room : "") }),
+      h("div", { class: "meta" }, h("span", { class: "pill" + (d.waiting ? "" : " go"), text: d.waiting ? d.waiting + " " + t("waiting") : t("noWait") }),
+        d.waiting ? h("span", { class: "pill", text: "≈ " + d.waiting * info.minutesPerPatient + " " + t("minutesLabel") }) : null)),
+    h("div", { class: "tick" }, h("b", { text: d.nowServing ? String(d.nowServing) : "–" }), h("small", { text: t("nowServing") })))));
+  const d = info.doctors.find(x => x.id === chosen);
+  $("#formCard").hidden = !d || !!(my && myData && myData.status === "Waiting");
+  if (d) $("#chosen").replaceChildren(t("chosenIs") + " ", h("b", { text: docName(d) }));
+  renderTicket();
+}
+
+function choose(id) {
+  chosen = id; render();
+  setTimeout(() => $("#formCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+
+function clearErrs() { $$("[data-err]").forEach(e => e.textContent = ""); $$("input").forEach(i => i.classList.remove("bad")); }
+function showErrs(errs) {
+  for (const f in errs) {
+    const s = $('[data-err="' + f + '"]'); if (s) s.textContent = t("err_" + f);
+    const input = $("#form").elements[f === "diagnosis" ? "reason" : f]; if (input) input.classList.add("bad");
+    if (f === "doctorId") toast(t("err_doctorId"));
+  }
+}
+
+$("#form").addEventListener("submit", async ev => {
+  ev.preventDefault(); if (busy) return; clearErrs();
+  const f = ev.target; busy = true; $("#go").disabled = true;
+  try {
+    const j = await getJson("/api/public/book", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ doctorId: String(chosen), name: f.elements.name.value, age: f.elements.age.value.trim(), phone: f.elements.phone.value.trim(), reason: f.elements.reason.value }).toString() });
+    if (j.ticket) {
+      my = { id: j.ticket.id, phone: f.elements.phone.value.replace(/[\s-]/g, "") };
+      try { localStorage.setItem("hq_ticket", JSON.stringify(my)); } catch (e) {}
+      myData = j.ticket; if (j.code === "AlreadyWaiting") toast(t("already"));
+      f.reset(); start();
+      loadDoctors(); window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (j.errors) showErrs(j.errors);
+    else if (j.code === "DoctorNotFound") { toast(t("noDoc")); chosen = 0; loadDoctors(); }
+    else toast(t("net"));
+  } catch (e) { toast(t("net")); }
+  busy = false; $("#go").disabled = false;
+});
+
+/* ----- my ticket */
+function renderTicket() {
+  const card = $("#ticketCard");
+  if (!my || !myData) { card.hidden = true; $("#bookingArea").hidden = false; return; }
+  const tk = myData, waiting = tk.status === "Waiting", called = tk.status === "Called";
+  card.hidden = false;
+  $("#bookingArea").hidden = waiting;     // while waiting there is nothing else to do
+  const d = tk.doctor;
+  const nodes = [h("div", { class: "sh" }, h("span", { class: "num", text: "✓" }), h("h2", { text: waiting || called ? t("ticketTitle") : t("cancelledTitle") }))];
+  if (waiting || called) {
+    nodes.push(h("div", { class: "ticket" },
+      h("div", { class: "lab", text: t("ticket").toUpperCase() }),
+      h("div", { class: "no", text: String(tk.ticket) }),
+      h("div", { class: "who", text: tk.name }),
+      d ? h("div", { class: "dr", text: docName(d) + " · " + t("spec_" + d.specialty) + (d.room ? " · " + t("room") + " " + d.room : "") }) : null,
+      h("hr", { class: "dash" }),
+      waiting ? (tk.position === 1 ? h("div", { class: "turn", text: "⏳ " + (lang === "ar" ? "إنت الجاي! جهّز نفسك" : "You're next! Get ready") }) : null) : h("div", { class: "turn", text: "🔔 " + t("turnNow") + (d && d.room ? " · " + t("goTo") + " " + d.room : "") }),
+      waiting ? h("div", { class: "facts", style: "margin-top:10px" },
+        h("div", {}, h("b", { text: String(tk.position) }), h("span", { text: t("position") })),
+        h("div", {}, h("b", { text: String(tk.ahead) }), h("span", { text: t("ahead") })),
+        h("div", {}, h("b", { text: tk.nowServing ? String(tk.nowServing) : "–" }), h("span", { text: t("nowServingL") }))) : null,
+      waiting ? h("div", { class: "facts", style: "margin-top:8px;grid-template-columns:1fr" }, h("div", {}, h("b", { text: tk.minutes ? "≈ " + tk.minutes + " " + t("min") : (lang === "ar" ? "أقل من دقيقة" : "< 1 min") }), h("span", { text: t("wait") }))) : null,
+      h("div", { class: "live" }, h("i"), t("live"))));
+  } else {
+    nodes.push(h("p", { class: "steps-note", text: "" }));
+  }
+  nodes.push(h("div", { style: "text-align:center;margin-top:10px" },
+    waiting ? h("button", { class: "link bad", onclick: () => $("#dCancel").showModal(), text: t("cancelBtn") })
+            : h("button", { class: "big", style: "width:100%", onclick: forget, text: t("bookAgain") })));
+  card.replaceChildren(...nodes);
+}
+function forget() { my = null; myData = null; try { localStorage.removeItem("hq_ticket"); } catch (e) {} clearInterval(pollTimer); render(); loadDoctors(); }
+
+async function refreshTicket() {
+  if (!my) return;
+  try {
+    const j = await getJson("/api/public/ticket?id=" + my.id + "&phone=" + encodeURIComponent(my.phone));
+    if (j.ticket) { myData = j.ticket; render(); }
+    else if (j.code === "NotFound") { toast(t("lostTicket")); forget(); }
+  } catch (e) { /* keep showing the last known ticket */ }
+}
+function start() { clearInterval(pollTimer); refreshTicket(); render(); pollTimer = setInterval(() => { refreshTicket(); loadDoctors(); }, 5000); }
+
+$("#keep").onclick = () => $("#dCancel").close();
+$("#dCancel").addEventListener("close", async () => {
+  if ($("#dCancel").returnValue !== "ok") return; $("#dCancel").returnValue = "";
+  try {
+    const j = await getJson("/api/public/cancel", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ id: String(my.id), phone: my.phone }).toString() });
+    if (j.ticket) { myData = j.ticket; myData.status = "Cancelled"; render(); loadDoctors(); }
+  } catch (e) { toast(t("net")); }
+});
+
+applyLang();
+loadDoctors().then(() => { if (my) start(); });
+setInterval(() => { if (!my || !myData || myData.status !== "Waiting") loadDoctors(); }, 8000);
+</script>
+</body>
+</html>

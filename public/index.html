@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Dashboard · لوحة المستشفى</title>
+<style>
+:root{
+  --ink:#0b1f2a; --ink2:#16384a; --teal:#0f6b68; --teal2:#14877f; --gold:#b8892b; --gold2:#e3bf6a;
+  --cream:#f8f5ee; --card:#ffffff; --line:#e9e2d2; --muted:#6b7780; --ok:#1e8a5a; --bad:#b83a3a; --warn:#b9770e;
+  --shadow:0 1px 2px rgba(11,31,42,.06),0 10px 30px -12px rgba(11,31,42,.18);
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.5;
+  background-image:radial-gradient(1200px 400px at 85% -10%,rgba(184,137,43,.10),transparent 60%),radial-gradient(900px 400px at 0% 0%,rgba(15,107,104,.08),transparent 60%)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{background:linear-gradient(120deg,var(--ink) 0%,var(--ink2) 55%,var(--teal) 130%);color:#fff;position:relative}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold2),var(--gold),var(--gold2),transparent)}
+.bar{display:flex;align-items:center;gap:16px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.logo{width:50px;height:50px;border-radius:14px;background:linear-gradient(145deg,var(--gold2),var(--gold));display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(0,0,0,.5);flex:none}
+.brand h1{margin:0;font-family:var(--serif);font-size:1.45rem;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[lang=ar] .brand h1{font-family:var(--sans);font-weight:800}
+.brand small{display:block;color:#cfe3e2;opacity:.85;font-size:.82rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(11,31,42,.4)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold));border-color:transparent;color:#2b1d00}
+.btn.teal{background:linear-gradient(145deg,var(--teal2),var(--teal));border-color:transparent;color:#fff}
+.btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+.btn.danger{background:#fff;color:var(--bad);border-color:#efc9c9}
+.btn.sm{padding:6px 12px;border-radius:10px;font-size:.88rem}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(var(--gold2),var(--gold))}
+html[dir=rtl] .stat::before{inset:0 0 0 auto}
+.stat b{display:block;font-family:var(--serif);font-size:2rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+
+/* share card */
+.share{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:linear-gradient(135deg,#fffdf7,#fff);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.share h2{margin:0 0 4px;font-size:1.1rem}
+.share p{margin:4px 0;color:var(--muted);font-size:.93rem}
+.qr{width:132px;height:132px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;place-items:center}
+.qr canvas{width:100%;height:100%;image-rendering:pixelated}
+.qr.off{background:repeating-linear-gradient(45deg,#faf6ea,#faf6ea 8px,#f3ecd8 8px,#f3ecd8 16px);color:var(--muted);font-size:2rem}
+.url{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:Consolas,Menlo,monospace;background:var(--ink);color:var(--gold2);padding:6px 12px;border-radius:10px;font-size:.98rem;margin:4px 6px 4px 0;word-break:break-all}
+html[dir=rtl] .url{margin:4px 0 4px 6px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin:18px 0 14px;background:#efe9d8;padding:5px;border-radius:16px;width:max-content;max-width:100%;overflow:auto}
+.tab{border:0;background:transparent;padding:9px 20px;border-radius:12px;cursor:pointer;font-weight:700;color:#5a5240;white-space:nowrap}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px rgba(11,31,42,.25)}
+
+/* doctor queue cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.dhead{padding:16px 18px;background:linear-gradient(135deg,#0f2f3d,var(--teal));color:#fff;display:flex;gap:14px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:1.6rem;flex:none;border:2px solid var(--gold2)}
+.dhead h3{margin:0;font-size:1.1rem}
+.dhead small{color:#cfe3e2}
+.serving{margin-inline-start:auto;text-align:center;background:rgba(0,0,0,.25);border:1px solid rgba(227,191,106,.5);border-radius:14px;padding:6px 14px;min-width:84px}
+.serving b{display:block;font-family:var(--serif);font-size:1.8rem;color:var(--gold2);line-height:1.1}
+.serving span{font-size:.72rem;opacity:.85}
+.dbody{padding:14px 16px;flex:1}
+.dactions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:340px;overflow:auto}
+.qitem{display:flex;align-items:center;gap:12px;background:#fbf9f3;border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.qitem.first{background:linear-gradient(135deg,#fff8e3,#fff);border-color:var(--gold2)}
+.tk{min-width:46px;height:46px;border-radius:12px;background:var(--ink);color:var(--gold2);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.15rem;flex:none}
+.qinfo{min-width:0;flex:1}
+.qinfo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qinfo small{color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#e6f3f1;color:var(--teal);margin-inline-start:6px}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;border:1.5px dashed var(--line);border-radius:14px;background:#fffdf8}
+.x{border:0;background:transparent;color:var(--bad);cursor:pointer;font-size:1.1rem;padding:4px 8px;border-radius:8px}
+.x:hover{background:#fbeaea}
+
+/* tables */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:200px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid #d9d2bf;border-radius:12px;background:#fff}
+input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(15,107,104,.15)}
+input.bad{border-color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:start;padding:8px 10px;border-bottom:2px solid var(--line)}
+html[lang=ar] th{text-transform:none;letter-spacing:0}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.ltr{direction:ltr;unicode-bidi:isolate;text-align:start}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.8rem;font-weight:700}
+.b-Registered{background:#eef1f3;color:#4b5a64}.b-Waiting{background:#fff1d6;color:var(--warn)}.b-Called{background:#dff3e8;color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* dialogs */
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.55);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(11,31,42,.55);backdrop-filter:blur(3px)}
+.dh{padding:18px 22px;background:linear-gradient(120deg,var(--ink),var(--ink2));color:#fff;font-weight:800;font-size:1.1rem;border-bottom:3px solid var(--gold)}
+.db{padding:18px 22px;display:grid;gap:12px}
+.df{padding:0 22px 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+label{font-weight:700;font-size:.9rem;display:grid;gap:5px}
+.hint{color:var(--muted);font-weight:400;font-size:.82rem}
+.err{color:var(--bad);font-size:.82rem;font-weight:600;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ltrin{direction:ltr;text-align:start}
+
+/* toasts */
+#toasts{position:fixed;inset-inline:0;bottom:18px;display:grid;justify-items:center;gap:8px;z-index:50;pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:11px 20px;border-radius:14px;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);border-inline-start:5px solid var(--gold2);max-width:92vw;animation:up .25s}
+.toast.bad{border-color:#e46a6a}.toast.ok{border-color:#58d39b}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+#bye{position:fixed;inset:0;background:var(--ink);color:#fff;display:none;place-items:center;text-align:center;z-index:99;padding:20px}
+#bye h2{font-family:var(--serif);font-size:2rem;color:var(--gold2)}
+
+@media (max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.share{grid-template-columns:1fr;justify-items:start}}
+@media (max-width:860px){
+  .wrap{padding:0 14px}
+  table,thead,tbody,tr,td{display:block}thead{display:none}
+  tr{border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:10px;background:#fffdf9}
+  td{border:0;display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:700;font-size:.82rem}
+  td.ltr{direction:inherit}td.ltr span{direction:ltr;unicode-bidi:isolate}
+  .grid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="bar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2b1d00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div style="min-width:0"><h1 id="hname"></h1><small data-i18n="subtitle"></small></div>
+  </div>
+  <div class="tools">
+    <button class="btn ghost sm" id="editName" data-i18n="rename"></button>
+    <button class="btn ghost sm" id="lang">EN</button>
+    <button class="btn ghost sm" id="openBook" data-i18n="patientPage"></button>
+    <button class="btn gold sm" id="exitBtn" data-i18n="exit"></button>
+  </div>
+</div></div></header>
+
+<main class="wrap">
+  <section class="stats" id="stats"></section>
+  <section class="share" id="share"></section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="queues" data-i18n="tabQueues"></button>
+    <button class="tab" role="tab" data-tab="doctors" data-i18n="tabDoctors"></button>
+    <button class="tab" role="tab" data-tab="patients" data-i18n="tabPatients"></button>
+  </div>
+
+  <section id="v-queues"></section>
+  <section id="v-doctors" hidden></section>
+  <section id="v-patients" hidden></section>
+</main>
+
+<!-- patient dialog -->
+<dialog id="dPatient"><form method="dialog" id="fPatient" novalidate>
+  <div class="dh" id="dPatientTitle"></div>
+  <div class="db">
+    <label><span data-i18n="fId"></span><input name="id" inputmode="numeric" class="ltrin" autocomplete="off"><span class="err" data-err="id"></span></label>
+    <label><span data-i18n="fName"></span><input name="name" autocomplete="off"><span class="err" data-err="name"></span></label>
+    <div class="two">
+      <label><span data-i18n="fAge"></span><input name="age" inputmode="numeric" class="ltrin" autocomplete="off"><span class="err" data-err="age"></span></label>
+      <label><span data-i18n="fPhone"></span><input name="phone" inputmode="tel" class="ltrin" autocomplete="off" placeholder="01012345678"><span class="err" data-err="phone"></span></label>
+    </div>
+    <label><span data-i18n="fDiag"></span><input name="diagnosis" autocomplete="off"><span class="err" data-err="diagnosis"></span></label>
+    <label id="docPick"><span data-i18n="fDoctor"></span><select name="doctorId"></select><span class="hint" data-i18n="fDoctorHint"></span></label>
+  </div>
+  <div class="df"><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn teal" id="savePatient" data-i18n="save"></button></div>
+</form></dialog>
+
+<!-- doctor dialog -->
+<dialog id="dDoctor"><form method="dialog" id="fDoctor" novalidate>
+  <div class="dh" data-i18n="addDoctor"></div>
+  <div class="db">
+    <div class="two">
+      <label><span data-i18n="dNameAr"></span><input name="nameAr" placeholder="د. أحمد علي" autocomplete="off"><span class="err" data-err="nameAr"></span></label>
+      <label><span data-i18n="dNameEn"></span><input name="name" class="ltrin" placeholder="Dr. Ahmed Ali" autocomplete="off"><span class="err" data-err="name"></span></label>
+    </div>
+    <span class="hint" data-i18n="dNameHint"></span>
+    <div class="two">
+      <label><span data-i18n="dSpec"></span><select name="specialty"></select><span class="err" data-err="specialty"></span></label>
+      <label><span data-i18n="dRoom"></span><input name="room" class="ltrin" placeholder="101" autocomplete="off"><span class="err" data-err="room"></span></label>
+    </div>
+  </div>
+  <div class="df"><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn teal" data-i18n="save"></button></div>
+</form></dialog>
+
+<!-- hospital name dialog -->
+<dialog id="dHosp"><form method="dialog" id="fHosp" novalidate>
+  <div class="dh" data-i18n="rename"></div>
+  <div class="db">
+    <label><span data-i18n="dNameAr"></span><input name="nameAr" autocomplete="off"></label>
+    <label><span data-i18n="dNameEn"></span><input name="name" class="ltrin" autocomplete="off"></label>
+  </div>
+  <div class="df"><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn teal" data-i18n="save"></button></div>
+</form></dialog>
+
+<!-- queue (choose doctor) dialog -->
+<dialog id="dQueue"><form method="dialog" id="fQueue">
+  <div class="dh" data-i18n="toQueue"></div>
+  <div class="db"><div id="qWho" style="font-weight:700"></div>
+    <label><span data-i18n="fDoctor"></span><select name="doctorId"></select></label></div>
+  <div class="df"><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn teal" data-i18n="confirm"></button></div>
+</form></dialog>
+
+<!-- confirm dialog -->
+<dialog id="dConfirm"><form method="dialog">
+  <div class="dh" id="cTitle"></div>
+  <div class="db"><div id="cText"></div></div>
+  <div class="df"><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn danger" id="cOk" value="ok"></button></div>
+</form></dialog>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="bye"><div><h2 data-i18n="byeTitle"></h2><p data-i18n="byeText"></p></div></div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ texts */
+const T = {
+ en:{
+  subtitle:"Queue management · Staff dashboard", rename:"Hospital name", patientPage:"Patient page", exit:"Exit",
+  tabQueues:"Live queues", tabDoctors:"Doctors", tabPatients:"Patients",
+  sDoctors:"Doctors", sWaiting:"Waiting now", sPatients:"Patient files", sOnline:"Online bookings",
+  shareTitle:"Let patients book from their phones", shareOn:"Patients on the same Wi-Fi scan this code or type the address. They see a welcome page and get a ticket in the doctor's queue.",
+  shareOff:"Phone booking is switched off. Close this window and start Run-Phone.bat instead of Run.bat. You can still preview the patient page on this computer.",
+  shareNoIp:"Phone mode is on, but the program could not detect this computer's IP. Open Command Prompt, type ipconfig, and use the IPv4 address with the port shown below.",
+  preview:"Preview patient page",
+  addDoctor:"Add doctor", noDoctors:"No doctors yet. Add your first doctor, then patients can book.", loadSample:"Load sample data",
+  nowServing:"Now serving", waiting:"waiting", callNext:"Call next", addPatient:"Add patient", resetTickets:"New day (restart tickets)",
+  queueEmpty:"Nobody is waiting.", online:"Online", room:"Room", remove:"Remove from queue",
+  deleteDoctor:"Delete doctor", docDelTitle:"Delete doctor", docDelText:"Delete {n}? This cannot be undone.",
+  search:"Search by ID, name or phone…", addNew:"New patient", noPatients:"No patients found.",
+  cId:"ID", cName:"Name", cAge:"Age", cPhone:"Phone", cStatus:"Status", cDoctor:"Doctor", cTicket:"Ticket", cActions:"Actions",
+  Registered:"Registered", Waiting:"Waiting", Called:"Called",
+  toQueue:"Add to a doctor's queue", queue:"Queue", edit:"Edit", del:"Delete",
+  delTitle:"Delete patient", delText:"Delete the file of {n}? If he is waiting he will also leave the queue.",
+  newPatient:"Register new patient", editPatient:"Edit patient",
+  fId:"Patient ID", fName:"Full name", fAge:"Age", fPhone:"Phone", fDiag:"Diagnosis / reason", fDoctor:"Doctor", fDoctorHint:"Optional: choose a doctor to put him in the queue right away.",
+  noDoctorOpt:"— register only, no queue —",
+  dNameAr:"Name (Arabic)", dNameEn:"Name (English)", dNameHint:"Fill at least one name. The patient page shows the one that matches the visitor's language.", dSpec:"Specialty", dRoom:"Room",
+  cancel:"Cancel", save:"Save", confirm:"Confirm",
+  err_id:"Whole number, 1 to 9 digits.", err_dup:"This ID already exists.", err_name:"Required (up to about 50 letters).", err_nameAr:"Too long.",
+  err_age:"Whole number from 0 to 120.", err_phone:"Digits only, 10 to 15, optional leading +.", err_diagnosis:"Required (up to about 50 letters).",
+  err_specialty:"Choose a specialty.", err_room:"Too long.",
+  m_ok_register:"Patient registered.", m_ok_queued:"Patient registered and added to the queue.", m_ok_update:"Patient updated.",
+  m_ok_delete:"Patient deleted.", m_ok_delete_w:"Patient deleted and removed from the queue.", m_ok_enqueue:"Added to the queue.",
+  m_ok_cancel:"Removed from the queue.", m_ok_call:"Calling {n}.", m_ok_doc:"Doctor added.", m_ok_docdel:"Doctor deleted.", m_ok_reset:"Tickets restarted from 1.",
+  m_ok_sample:"Sample data loaded.", m_ok_hosp:"Saved.",
+  m_QueueEmpty:"The queue is empty.", m_AlreadyWaiting:"Patient is already waiting.", m_NotFound:"Not found.", m_DoctorNotFound:"Doctor not found.",
+  m_DoctorHasQueue:"This doctor still has waiting patients.", m_NotWaiting:"Patient is not waiting.", m_InvalidInput:"Please check the data.",
+  m_net:"Cannot reach the server. Is the black window still open?", m_Forbidden:"Only the hospital computer can do this.",
+  specs:"", byeTitle:"Server stopped", byeText:"You can close this tab and the black window.",
+  exitTitle:"Exit", exitText:"Stop the server? Data is saved in hospital_data.txt and will be here next time.", exitOk:"Stop server",
+  spec_general:"General practice", spec_internal:"Internal medicine", spec_pediatrics:"Pediatrics", spec_cardiology:"Cardiology",
+  spec_dermatology:"Dermatology", spec_orthopedics:"Orthopedics", spec_ent:"ENT", spec_ophthalmology:"Ophthalmology",
+  spec_dentistry:"Dentistry", spec_gynecology:"Obstetrics & gynecology", spec_neurology:"Neurology", spec_urology:"Urology", spec_psychiatry:"Psychiatry", spec_other:"Other"
+ },
+ ar:{
+  subtitle:"إدارة الطوابير · لوحة الموظفين", rename:"اسم المستشفى", patientPage:"صفحة المرضى", exit:"خروج",
+  tabQueues:"الطوابير الآن", tabDoctors:"الأطباء", tabPatients:"المرضى",
+  sDoctors:"الأطباء", sWaiting:"في الانتظار الآن", sPatients:"ملفات المرضى", sOnline:"حجوزات أونلاين",
+  shareTitle:"خلّي المرضى يحجزوا من تليفوناتهم", shareOn:"المريض على نفس الواي فاي يمسح الكود أو يكتب العنوان، فتظهر له صفحة ترحيب ويحصل على تذكرة في طابور الدكتور.",
+  shareOff:"الحجز من التليفون مقفول. اقفل النافذة وشغّل Run-Phone.bat بدل Run.bat. تقدر تعاين صفحة المرضى على الكمبيوتر ده.",
+  shareNoIp:"وضع التليفون شغال لكن البرنامج ما قدرش يعرف عنوان الكمبيوتر. افتح Command Prompt واكتب ipconfig واستخدم عنوان IPv4 مع رقم البورت الظاهر تحت.",
+  preview:"معاينة صفحة المرضى",
+  addDoctor:"إضافة دكتور", noDoctors:"لسه مفيش أطباء. أضف أول دكتور عشان المرضى يقدروا يحجزوا.", loadSample:"تحميل بيانات تجريبية",
+  nowServing:"الدور الحالي", waiting:"منتظر", callNext:"نداء التالي", addPatient:"إضافة مريض", resetTickets:"يوم جديد (ترقيم من 1)",
+  queueEmpty:"مفيش حد في الانتظار.", online:"أونلاين", room:"غرفة", remove:"إخراج من الطابور",
+  deleteDoctor:"حذف الدكتور", docDelTitle:"حذف دكتور", docDelText:"حذف {n}؟ لا يمكن التراجع.",
+  search:"ابحث بالرقم أو الاسم أو التليفون…", addNew:"مريض جديد", noPatients:"لا يوجد مرضى.",
+  cId:"الرقم", cName:"الاسم", cAge:"السن", cPhone:"التليفون", cStatus:"الحالة", cDoctor:"الدكتور", cTicket:"التذكرة", cActions:"إجراءات",
+  Registered:"مسجّل", Waiting:"منتظر", Called:"تم النداء",
+  toQueue:"إضافة لطابور دكتور", queue:"طابور", edit:"تعديل", del:"حذف",
+  delTitle:"حذف مريض", delText:"حذف ملف {n}؟ لو كان منتظر هيخرج من الطابور كمان.",
+  newPatient:"تسجيل مريض جديد", editPatient:"تعديل بيانات مريض",
+  fId:"رقم المريض", fName:"الاسم بالكامل", fAge:"السن", fPhone:"التليفون", fDiag:"التشخيص / سبب الزيارة", fDoctor:"الدكتور", fDoctorHint:"اختياري: اختار دكتور لإضافته للطابور فورًا.",
+  noDoctorOpt:"— تسجيل فقط، بدون طابور —",
+  dNameAr:"الاسم (عربي)", dNameEn:"الاسم (إنجليزي)", dNameHint:"اكتب اسم واحد على الأقل. صفحة المريض بتعرض الاسم المناسب للغة الزائر.", dSpec:"التخصص", dRoom:"الغرفة",
+  cancel:"إلغاء", save:"حفظ", confirm:"تأكيد",
+  err_id:"رقم صحيح من 1 إلى 9 أرقام.", err_dup:"الرقم ده مستخدم قبل كده.", err_name:"مطلوب (حوالي 50 حرف كحد أقصى).", err_nameAr:"طويل جدًا.",
+  err_age:"رقم صحيح من 0 إلى 120.", err_phone:"أرقام فقط من 10 إلى 15 رقم، ويجوز + في الأول.", err_diagnosis:"مطلوب (حوالي 50 حرف كحد أقصى).",
+  err_specialty:"اختار التخصص.", err_room:"طويل جدًا.",
+  m_ok_register:"تم تسجيل المريض.", m_ok_queued:"تم تسجيل المريض وإضافته للطابور.", m_ok_update:"تم تعديل البيانات.",
+  m_ok_delete:"تم حذف المريض.", m_ok_delete_w:"تم حذف المريض وإخراجه من الطابور.", m_ok_enqueue:"تمت الإضافة للطابور.",
+  m_ok_cancel:"تم الإخراج من الطابور.", m_ok_call:"نداء على {n}.", m_ok_doc:"تمت إضافة الدكتور.", m_ok_docdel:"تم حذف الدكتور.", m_ok_reset:"الترقيم بدأ من 1.",
+  m_ok_sample:"تم تحميل البيانات التجريبية.", m_ok_hosp:"تم الحفظ.",
+  m_QueueEmpty:"الطابور فاضي.", m_AlreadyWaiting:"المريض منتظر بالفعل.", m_NotFound:"غير موجود.", m_DoctorNotFound:"الدكتور غير موجود.",
+  m_DoctorHasQueue:"الدكتور لسه عنده مرضى منتظرين.", m_NotWaiting:"المريض مش في الانتظار.", m_InvalidInput:"راجع البيانات.",
+  m_net:"مش قادر أوصل للسيرفر. هل النافذة السودا لسه مفتوحة؟", m_Forbidden:"الوظيفة دي من كمبيوتر المستشفى بس.",
+  byeTitle:"السيرفر اتقفل", byeText:"تقدر تقفل التبويب والنافذة السودا.",
+  exitTitle:"خروج", exitText:"إيقاف السيرفر؟ البيانات محفوظة في hospital_data.txt وهتلاقيها المرة الجاية.", exitOk:"إيقاف السيرفر",
+  spec_general:"طب عام", spec_internal:"باطنة", spec_pediatrics:"أطفال", spec_cardiology:"قلب",
+  spec_dermatology:"جلدية", spec_orthopedics:"عظام", spec_ent:"أنف وأذن وحنجرة", spec_ophthalmology:"عيون",
+  spec_dentistry:"أسنان", spec_gynecology:"نساء وتوليد", spec_neurology:"مخ وأعصاب", spec_urology:"مسالك بولية", spec_psychiatry:"نفسية", spec_other:"أخرى"
+ }
+};
+const SPECS = ["general","internal","pediatrics","cardiology","dermatology","orthopedics","ent","ophthalmology","dentistry","gynecology","neurology","urology","psychiatry","other"];
+const ICON = {general:"🩺",internal:"🫀",pediatrics:"🧸",cardiology:"❤️",dermatology:"✨",orthopedics:"🦴",ent:"👂",ophthalmology:"👁️",dentistry:"🦷",gynecology:"🌸",neurology:"🧠",urology:"💧",psychiatry:"🕊️",other:"⚕️"};
+
+/* ------------------------------------------------------------------ helpers */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let lang = "ar";
+try { lang = localStorage.getItem("hq_lang") || (/^ar/i.test(navigator.language) ? "ar" : "ar"); } catch (e) {}
+let tab = "queues", state = null, filter = "", urlIndex = 0;
+try { tab = localStorage.getItem("hq_tab") || "queues"; } catch (e) {}
+
+function t(k, v) {
+  let s = (T[lang] && T[lang][k]) ?? T.en[k] ?? k;
+  if (v) for (const x in v) s = s.replace("{" + x + "}", v[x]);
+  return s;
+}
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "text") e.textContent = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function toast(msg, kind) {
+  const el = h("div", { class: "toast " + (kind || ""), text: msg });
+  $("#toasts").append(el);
+  setTimeout(() => el.remove(), 3800);
+}
+async function api(path, data) {
+  try {
+    const opt = data === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(data).toString() };
+    const r = await fetch(path, opt);
+    const j = await r.json();
+    if (j.state) { state = j.state; render(); }
+    return j;
+  } catch (e) { toast(t("m_net"), "bad"); return { ok: false, code: "net" }; }
+}
+const docName = d => (lang === "ar" ? d.nameAr : d.name) || d.name || d.nameAr;
+const hospName = () => state ? ((lang === "ar" ? state.hospital.nameAr : state.hospital.name) || state.hospital.name) : "…";
+const doctorById = id => state && state.doctors.find(d => d.id === id);
+function failMsg(j) { return t("m_" + j.code) !== "m_" + j.code ? t("m_" + j.code) : (j.message || t("m_InvalidInput")); }
+
+/* ------------------------------------------------------------------ language */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $$("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  $("#lang").textContent = lang === "ar" ? "English" : "العربية";
+  document.title = lang === "ar" ? "لوحة المستشفى" : "Hospital Dashboard";
+  render();
+}
+$("#lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("hq_lang", lang); } catch (e) {} applyLang(); };
+
+/* ------------------------------------------------------------------ QR code (byte mode, level L, versions 1-6) */
+function qrMatrix(text) {
+  const data = [...new TextEncoder().encode(text)];
+  const V = [null,{d:19,e:7,b:1},{d:34,e:10,b:1},{d:55,e:15,b:1},{d:80,e:20,b:1},{d:108,e:26,b:1},{d:136,e:18,b:2}];
+  let v = 1; while (v <= 6 && data.length > V[v].d - 2) v++;
+  if (v > 6) return null;
+  const { d, e, b } = V[v], size = 17 + 4 * v;
+  const bits = []; const put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push((x >>> i) & 1); };
+  put(4, 4); put(data.length, 8); data.forEach(x => put(x, 8));
+  for (let i = 0; i < 4 && bits.length < d * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  for (let p = 0xEC; cw.length < d; p ^= 0xEC ^ 0x11) cw.push(p);
+  // Reed-Solomon
+  const exp = new Array(512), log = new Array(256); let x = 1;
+  for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const mul = (a, c) => a && c ? exp[log[a] + log[c]] : 0;
+  let gen = [1]; for (let i = 0; i < e; i++) { const n = new Array(gen.length + 1).fill(0); gen.forEach((c, j) => { n[j] ^= c; n[j + 1] ^= mul(c, exp[i]); }); gen = n; }
+  const per = d / b, blocks = [], ecs = [];
+  for (let i = 0; i < b; i++) {
+    const blk = cw.slice(i * per, (i + 1) * per), rem = new Array(e).fill(0);
+    for (const c of blk) { const f = c ^ rem.shift(); rem.push(0); for (let j = 0; j < e; j++) rem[j] ^= mul(gen[j + 1], f); }
+    blocks.push(blk); ecs.push(rem);
+  }
+  const all = []; for (let i = 0; i < per; i++) blocks.forEach(bl => all.push(bl[i])); for (let i = 0; i < e; i++) ecs.forEach(ec => all.push(ec[i]));
+  // matrix
+  const M = Array.from({ length: size }, () => new Array(size).fill(false)), F = Array.from({ length: size }, () => new Array(size).fill(false));
+  const setF = (cx, cy, dark) => { if (cx >= 0 && cy >= 0 && cx < size && cy < size) { M[cy][cx] = dark; F[cy][cx] = true; } };
+  for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const dist = Math.max(Math.abs(dx), Math.abs(dy)); setF(cx + dx, cy + dy, dist !== 2 && dist !== 4); }
+  if (v >= 2) { const p = size - 7; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(p + dx, p + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+  const fdata = (1 << 3) | 0; let rem = fdata; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+  const fb = ((fdata << 10) | rem) ^ 0x5412, bit = (n, i) => ((n >>> i) & 1) !== 0;
+  for (let i = 0; i <= 5; i++) setF(8, i, bit(fb, i)); setF(8, 7, bit(fb, 6)); setF(8, 8, bit(fb, 7)); setF(7, 8, bit(fb, 8));
+  for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(fb, i));
+  for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(fb, i));
+  for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(fb, i));
+  setF(8, size - 8, true);
+  let k = 0; const total = all.length * 8;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+      const cx = right - j, up = ((right + 1) & 2) === 0, cy = up ? size - 1 - vert : vert;
+      if (!F[cy][cx] && k < total) { M[cy][cx] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) !== 0; k++; }
+    }
+  }
+  for (let cy = 0; cy < size; cy++) for (let cx = 0; cx < size; cx++) if (!F[cy][cx] && (cx + cy) % 2 === 0) M[cy][cx] = !M[cy][cx];
+  return M;
+}
+function drawQr(canvas, text) {
+  const M = qrMatrix(text); if (!M) return false;
+  const n = M.length, quiet = 2, px = 8, S = (n + quiet * 2) * px;
+  canvas.width = canvas.height = S; const c = canvas.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, S, S); c.fillStyle = "#0b1f2a";
+  M.forEach((row, y) => row.forEach((d, x) => { if (d) c.fillRect((x + quiet) * px, (y + quiet) * px, px, px); }));
+  return true;
+}
+
+/* ------------------------------------------------------------------ render */
+function render() {
+  if (!state) { $("#hname").textContent = "…"; return; }
+  $("#hname").textContent = hospName();
+  // stats
+  const st = [["sDoctors", state.counts.doctors], ["sWaiting", state.counts.waiting], ["sPatients", state.counts.patients], ["sOnline", state.counts.online]];
+  $("#stats").replaceChildren(...st.map(([k, n]) => h("div", { class: "stat" }, h("b", { text: String(n) }), h("span", { text: t(k) }))));
+  renderShare();
+  $$(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  for (const n of ["queues", "doctors", "patients"]) $("#v-" + n).hidden = tab !== n;
+  if (tab === "queues") renderQueues();
+  if (tab === "doctors") renderDoctors();
+  if (tab === "patients") renderPatients();
+}
+
+function renderShare() {
+  const box = $("#share"), on = state.phoneMode && state.urls.length;
+  const qr = h("div", { class: "qr" + (on ? "" : " off"), text: on ? "" : "📵" });
+  const body = h("div", {}, h("h2", { text: t("shareTitle") }));
+  if (on) {
+    urlIndex = Math.min(urlIndex, state.urls.length - 1);
+    const canvas = h("canvas"); qr.append(canvas); drawQr(canvas, state.urls[urlIndex]);
+    body.append(h("p", { text: t("shareOn") }),
+      ...state.urls.map((u, i) => h("span", { class: "url", style: i === urlIndex ? "" : "opacity:.55;cursor:pointer", onclick: () => { urlIndex = i; renderShare(); }, text: u })));
+  } else if (state.phoneMode) {
+    body.append(h("p", { text: t("shareNoIp") }), h("span", { class: "url", text: "http://<IPv4>:" + state.port + "/" }));
+  } else {
+    body.append(h("p", { text: t("shareOff") }));
+  }
+  body.append(h("div", { style: "margin-top:8px" }, h("button", { class: "btn sm", onclick: () => window.open("/book", "_blank"), text: t("preview") })));
+  box.replaceChildren(qr, body);
+}
+
+function renderQueues() {
+  const root = $("#v-queues");
+  if (!state.doctors.length) {
+    root.replaceChildren(h("div", { class: "empty" }, h("p", { text: t("noDoctors") }),
+      h("button", { class: "btn gold", onclick: openDoctor, text: "+ " + t("addDoctor") }), " ",
+      h("button", { class: "btn", onclick: loadSample, text: t("loadSample") })));
+    return;
+  }
+  root.replaceChildren(h("div", { class: "grid" }, state.doctors.map(d => {
+    const list = d.queue.length ? h("ul", { class: "qlist" }, d.queue.map((p, i) => h("li", { class: "qitem" + (i === 0 ? " first" : "") },
+      h("div", { class: "tk", text: String(p.ticket) }),
+      h("div", { class: "qinfo" }, h("b", {}, p.name, p.online ? h("span", { class: "tag", text: t("online") }) : null), h("small", { text: p.phone })),
+      h("button", { class: "x", title: t("remove"), "aria-label": t("remove"), onclick: () => act("/api/cancel", { id: p.id }, "m_ok_cancel"), text: "✕" })
+    ))) : h("div", { class: "empty", text: t("queueEmpty") });
+    return h("article", { class: "dcard" },
+      h("div", { class: "dhead" }, h("div", { class: "avatar", text: ICON[d.specialty] || "⚕️" }),
+        h("div", { style: "min-width:0" }, h("h3", { text: docName(d) }), h("small", { text: t("spec_" + d.specialty) + (d.room ? " · " + t("room") + " " + d.room : "") })),
+        h("div", { class: "serving" }, h("b", { text: d.nowServing ? String(d.nowServing) : "–" }), h("span", { text: t("nowServing") }))),
+      h("div", { class: "dbody" },
+        h("div", { class: "dactions" },
+          h("button", { class: "btn teal sm", disabled: !d.waiting, onclick: () => callNext(d), text: "📣 " + t("callNext") + " (" + d.waiting + ")" }),
+          h("button", { class: "btn sm", onclick: () => openPatient(null, d.id), text: "+ " + t("addPatient") })),
+        list));
+  })));
+}
+
+function renderDoctors() {
+  const root = $("#v-doctors");
+  const head = h("div", { class: "toolbar" }, h("button", { class: "btn gold", onclick: openDoctor, text: "+ " + t("addDoctor") }),
+    h("button", { class: "btn", onclick: loadSample, text: t("loadSample") }));
+  if (!state.doctors.length) { root.replaceChildren(head, h("div", { class: "empty", text: t("noDoctors") })); return; }
+  root.replaceChildren(h("div", { class: "panel" }, head, h("div", { class: "grid" }, state.doctors.map(d =>
+    h("article", { class: "dcard" },
+      h("div", { class: "dhead" }, h("div", { class: "avatar", text: ICON[d.specialty] || "⚕️" }),
+        h("div", {}, h("h3", { text: docName(d) }), h("small", { text: t("spec_" + d.specialty) + (d.room ? " · " + t("room") + " " + d.room : "") }))),
+      h("div", { class: "dbody" }, h("div", { class: "dactions" },
+        h("button", { class: "btn sm", onclick: () => act("/api/doctor/reset", { id: d.id }, "m_ok_reset"), text: "🔄 " + t("resetTickets") }),
+        h("button", { class: "btn danger sm", onclick: () => confirmBox(t("docDelTitle"), t("docDelText", { n: docName(d) }), t("del"), () => act("/api/doctor/delete", { id: d.id }, "m_ok_docdel")), text: t("deleteDoctor") })))
+    )))));
+}
+
+function renderPatients() {
+  const root = $("#v-patients");
+  let search = $("#psearch");
+  if (!search) {
+    search = h("input", { type: "search", id: "psearch", oninput: e => { filter = e.target.value.trim().toLowerCase(); renderRows(); } });
+  }
+  search.placeholder = t("search"); search.value = filter;
+  const tbody = h("tbody", { id: "prows" });
+  const table = h("table", {}, h("thead", {}, h("tr", {}, ["cId", "cName", "cAge", "cPhone", "cStatus", "cDoctor", "cActions"].map(k => h("th", { text: t(k) })))), tbody);
+  root.replaceChildren(h("div", { class: "panel" },
+    h("div", { class: "toolbar" }, search, h("button", { class: "btn gold", onclick: () => openPatient(null, 0), text: "+ " + t("addNew") })), table));
+  renderRows();
+}
+function renderRows() {
+  const tbody = $("#prows"); if (!tbody) return;
+  const rows = state.patients.filter(p => !filter || String(p.id).includes(filter) || p.name.toLowerCase().includes(filter) || p.phone.includes(filter));
+  if (!rows.length) { tbody.replaceChildren(h("tr", {}, h("td", { colspan: "7", style: "display:table-cell;text-align:center;color:var(--muted)", text: t("noPatients") }))); return; }
+  tbody.replaceChildren(...rows.map(p => {
+    const d = doctorById(p.doctorId);
+    const docCell = d ? docName(d) + (p.ticket ? "  #" + p.ticket : "") : "—";
+    return h("tr", {},
+      h("td", { "data-label": t("cId"), class: "ltr" }, h("span", { text: String(p.id) })),
+      h("td", { "data-label": t("cName") }, p.name, p.online ? h("span", { class: "tag", text: t("online") }) : null),
+      h("td", { "data-label": t("cAge"), text: String(p.age) }),
+      h("td", { "data-label": t("cPhone"), class: "ltr" }, h("span", { text: p.phone })),
+      h("td", { "data-label": t("cStatus") }, h("span", { class: "badge b-" + p.status, text: t(p.status) })),
+      h("td", { "data-label": t("cDoctor"), text: docCell }),
+      h("td", { "data-label": t("cActions") }, h("div", { class: "acts" },
+        p.status !== "Waiting" ? h("button", { class: "btn sm teal", disabled: !state.doctors.length, onclick: () => openQueue(p), text: t("queue") }) : null,
+        h("button", { class: "btn sm", onclick: () => openPatient(p, 0), text: t("edit") }),
+        h("button", { class: "btn sm danger", onclick: () => confirmBox(t("delTitle"), t("delText", { n: p.name }), t("del"), () => act("/api/delete", { id: p.id }, null, j => j.wasWaiting ? "m_ok_delete_w" : "m_ok_delete")), text: t("del") }))));
+  }));
+}
+
+/* ------------------------------------------------------------------ actions */
+async function act(path, data, okKey, keyFn) {
+  const j = await api(path, data);
+  if (j.ok) toast(t(keyFn ? keyFn(j) : okKey), "ok"); else if (j.code !== "net") toast(failMsg(j), "bad");
+  return j;
+}
+async function callNext(d) {
+  const j = await api("/api/call", { doctorId: d.id });
+  if (j.ok) toast(t("m_ok_call", { n: j.patient.name + " (#" + j.patient.ticket + ")" }), "ok"); else if (j.code !== "net") toast(failMsg(j), "bad");
+}
+function loadSample() { act("/api/sample", {}, "m_ok_sample"); }
+
+function fillDoctorSelect(sel, withNone, chosen) {
+  sel.replaceChildren(...(withNone ? [h("option", { value: "", text: t("noDoctorOpt") })] : []),
+    ...state.doctors.map(d => h("option", { value: String(d.id), text: docName(d) + " — " + t("spec_" + d.specialty) })));
+  sel.value = chosen ? String(chosen) : (withNone ? "" : (state.doctors[0] ? String(state.doctors[0].id) : ""));
+}
+function clearErrors(form) { $$("[data-err]", form).forEach(e => e.textContent = ""); $$("input", form).forEach(i => i.classList.remove("bad")); }
+function showErrors(form, errs) {
+  for (const f in errs) {
+    const key = errs[f] === "duplicate" ? "err_dup" : "err_" + f;
+    const span = $('[data-err="' + f + '"]', form); if (span) span.textContent = t(key);
+    const inp = form.elements[f]; if (inp) inp.classList.add("bad");
+  }
+}
+function wireDialog(dlg) { $$("[data-close]", dlg).forEach(b => b.onclick = () => dlg.close()); }
+$$("dialog").forEach(wireDialog);
+
+let editing = null;
+function openPatient(p, doctorId) {
+  const f = $("#fPatient"); clearErrors(f); editing = p;
+  f.reset();
+  $("#dPatientTitle").textContent = p ? t("editPatient") : t("newPatient");
+  f.elements.id.value = p ? p.id : ""; f.elements.id.readOnly = !!p;
+  f.elements.name.value = p ? p.name : ""; f.elements.age.value = p ? p.age : "";
+  f.elements.phone.value = p ? p.phone : ""; f.elements.diagnosis.value = p ? p.diagnosis : "";
+  $("#docPick").hidden = !!p;
+  fillDoctorSelect(f.elements.doctorId, true, doctorId);
+  $("#dPatient").showModal(); (p ? f.elements.name : f.elements.id).focus();
+}
+$("#fPatient").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target; clearErrors(f);
+  const data = { id: f.elements.id.value.trim(), name: f.elements.name.value, age: f.elements.age.value.trim(), phone: f.elements.phone.value.trim(), diagnosis: f.elements.diagnosis.value };
+  if (!editing && f.elements.doctorId.value) data.doctorId = f.elements.doctorId.value;
+  const j = await api(editing ? "/api/update" : "/api/register", data);
+  if (j.ok) { $("#dPatient").close(); toast(t(editing ? "m_ok_update" : (j.queued ? "m_ok_queued" : "m_ok_register")), "ok"); }
+  else if (j.errors) showErrors(f, j.errors); else if (j.code !== "net") toast(failMsg(j), "bad");
+});
+
+function openDoctor() {
+  const f = $("#fDoctor"); clearErrors(f); f.reset();
+  f.elements.specialty.replaceChildren(...SPECS.map(s => h("option", { value: s, text: (ICON[s] || "") + " " + t("spec_" + s) })));
+  $("#dDoctor").showModal(); f.elements.nameAr.focus();
+}
+$("#fDoctor").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target; clearErrors(f);
+  const j = await api("/api/doctor/add", { name: f.elements.name.value, nameAr: f.elements.nameAr.value, specialty: f.elements.specialty.value, room: f.elements.room.value });
+  if (j.ok) { $("#dDoctor").close(); toast(t("m_ok_doc"), "ok"); }
+  else if (j.errors) showErrors(f, j.errors); else if (j.code !== "net") toast(failMsg(j), "bad");
+});
+
+let queuing = null;
+function openQueue(p) {
+  queuing = p; $("#qWho").textContent = p.name + "  ·  #" + p.id;
+  fillDoctorSelect($("#fQueue").elements.doctorId, false, p.doctorId);
+  $("#dQueue").showModal();
+}
+$("#fQueue").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const j = await api("/api/enqueue", { id: queuing.id, doctorId: ev.target.elements.doctorId.value });
+  if (j.ok) { $("#dQueue").close(); toast(t("m_ok_enqueue") + "  #" + j.patient.ticket, "ok"); } else if (j.code !== "net") toast(failMsg(j), "bad");
+});
+
+$("#editName").onclick = () => {
+  const f = $("#fHosp"); f.elements.nameAr.value = state.hospital.nameAr; f.elements.name.value = state.hospital.name; $("#dHosp").showModal();
+};
+$("#fHosp").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const j = await api("/api/hospital", { name: ev.target.elements.name.value, nameAr: ev.target.elements.nameAr.value });
+  if (j.ok) { $("#dHosp").close(); toast(t("m_ok_hosp"), "ok"); } else if (j.code !== "net") toast(failMsg(j), "bad");
+});
+
+let confirmAction = null;
+function confirmBox(title, text, okLabel, fn) {
+  $("#cTitle").textContent = title; $("#cText").textContent = text; $("#cOk").textContent = okLabel; confirmAction = fn; $("#dConfirm").showModal();
+}
+$("#dConfirm").addEventListener("close", () => { if ($("#dConfirm").returnValue === "ok" && confirmAction) confirmAction(); confirmAction = null; $("#dConfirm").returnValue = ""; });
+
+$("#exitBtn").onclick = () => confirmBox(t("exitTitle"), t("exitText"), t("exitOk"), async () => {
+  await api("/api/shutdown", {}); $("#bye").style.display = "grid"; clearInterval(timer);
+});
+$("#openBook").onclick = () => window.open("/book", "_blank");
+$$(".tab").forEach(b => b.onclick = () => { tab = b.dataset.tab; try { localStorage.setItem("hq_tab", tab); } catch (e) {} render(); });
+
+/* ------------------------------------------------------------------ start */
+async function poll() {
+  if ($$("dialog[open]").length) return;     // do not redraw under an open dialog
+  try { const r = await fetch("/api/state"); if (r.ok) { state = await r.json(); render(); } } catch (e) {}
+}
+const timer = setInterval(poll, 4000);
+applyLang();
+(async () => { try { const r = await fetch("/api/state"); state = await r.json(); render(); } catch (e) { toast(t("m_net"), "bad"); } })();
+</script>
+</body>
+</html>
